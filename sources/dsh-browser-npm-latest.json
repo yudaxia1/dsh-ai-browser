@@ -1,0 +1,37 @@
+{
+  "name": "@deepseek-ai/dsh-client-ui-sidebar-browser",
+  "version": "0.2.1-rc.5",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./types": {
+      "types": "./lib/types/types.d.ts"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.0.5"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-session"
+      ],
+      "platform": "web"
+    }
+  },
+  "dist": {
+    "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-sidebar-browser/-/dsh-client-ui-sidebar-browser-0.2.1-rc.5.tgz",
+    "integrity": "sha512-FLKnqMp7aczPmxJrmCtBBYlinMTefHCtSu6H9/auXefTNKHCr7W6A1VEdubzgeiqX2XDsxMOIFVVMU/NdRq4Yw=="
+  }
+}

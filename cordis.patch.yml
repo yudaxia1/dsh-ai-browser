@@ -1,0 +1,4 @@
+# Add this independent plugin; no existing browser provider is replaced.
+- insert:
+    - id: browser-studio
+      name: dsh-browser-studio

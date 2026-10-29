@@ -1,0 +1,243 @@
+{
+  "created_at": "2026-10-30T00:36:27.982014+08:00",
+  "scope": "Public research sources; excludes this index itself",
+  "file_count": 47,
+  "total_bytes": 438100,
+  "files": [
+    {
+      "path": "sources/competitor-browser-plus-LICENSE",
+      "bytes": 1114,
+      "sha256": "76e721de95b6609c522cea51dafeec509f23ee19e6a64bd30d60fd31faf5865a"
+    },
+    {
+      "path": "sources/competitor-browser-plus-NOTICE.md",
+      "bytes": 431,
+      "sha256": "95e446b1d45535a324700806b366a23dc072d71fc58a7058a7f68acc130d7a6c"
+    },
+    {
+      "path": "sources/competitor-browser-plus-package.json",
+      "bytes": 3536,
+      "sha256": "ac84342e229b806cbb7fef39af6a3af3bd5240ff6214dee7205d1c774f85ecae"
+    },
+    {
+      "path": "sources/competitor-browser-plus-README.md",
+      "bytes": 7485,
+      "sha256": "0360473ad8edf51985d0eacbe0948f625ac6d1d87a68c8e4650ccb57cad905bb"
+    },
+    {
+      "path": "sources/competitor-builtin-browser-docs--limitations.md",
+      "bytes": 8841,
+      "sha256": "50152535de0a04e4d33039edb29a82a7d5a25708d23873ed12932e4e7a0af8d5"
+    },
+    {
+      "path": "sources/competitor-builtin-browser-LICENSE",
+      "bytes": 1081,
+      "sha256": "35c1874a9c04880617bf73815934f5fa7e1e4ac7adf47afedede9a11267cdf89"
+    },
+    {
+      "path": "sources/competitor-builtin-browser-package.json",
+      "bytes": 3542,
+      "sha256": "10eae4f43c0cd3edd4c088c4a447c8d7f8cf794bbe4af05785b14244389962ab"
+    },
+    {
+      "path": "sources/competitor-builtin-browser-README.md",
+      "bytes": 7988,
+      "sha256": "46c3fc15f1f7898fc37454d530a589d310cd7fe3a2ee4ddcd163942d4d15ec00"
+    },
+    {
+      "path": "sources/competitor-ego-LICENSE",
+      "bytes": 1387,
+      "sha256": "8f1069df3335e56148c0e30415638921836c3efa72418cc79d09842a36e37384"
+    },
+    {
+      "path": "sources/competitor-ego-package.json",
+      "bytes": 3023,
+      "sha256": "4a5ee76f303f50190effc74d19261a67578d59cb89c80f1da3243d532ddc3452"
+    },
+    {
+      "path": "sources/competitor-ego-README.md",
+      "bytes": 50699,
+      "sha256": "99b3b7f10a6fd0fa25db3ea3844f6c23e8c505a4e5db3a379e8e59c7054aaa50"
+    },
+    {
+      "path": "sources/competitor-ego-src--index.ts",
+      "bytes": 152835,
+      "sha256": "a3db4afe941d5647d07fb2215e72a1228d4ff9a31b178fc2dee6d93d7619d846"
+    },
+    {
+      "path": "sources/competitor-ego-THIRD_PARTY_NOTICES.md",
+      "bytes": 3508,
+      "sha256": "3e5c0c49b0e76215b3d3de0d81bed559484fd692f1c406569301b3add50de366"
+    },
+    {
+      "path": "sources/competitor-snapshot-manifest.json",
+      "bytes": 8332,
+      "sha256": "1c085ff3de41591d5349c6ae1e6ec664d7f6e56988ce90178bf4b50483b3aadf"
+    },
+    {
+      "path": "sources/dsh-alpha-sidebar-browser-README.md",
+      "bytes": 9183,
+      "sha256": "d685b8179f1f152bbba2ceb656bbd7572845628cf44bf36770dba084d55bf8b5"
+    },
+    {
+      "path": "sources/dsh-browser-npm-latest.json",
+      "bytes": 1086,
+      "sha256": "60e7a4a55d312ea2b9ae32d0489042eabe5b1c5785bdb7e578c6b5716ee8de6f"
+    },
+    {
+      "path": "sources/dsh-npm-latest.json",
+      "bytes": 437,
+      "sha256": "caedc20965c65fa34a2d7e1a6f16984a0b9c69c4f76db8eef56e60c4a54ca3e9"
+    },
+    {
+      "path": "sources/dsh-v0.2.1-rc.5/snapshot-manifest.json",
+      "bytes": 2531,
+      "sha256": "472b98e764a8f4b71f5023a523679b097df6d8debc0d77c2a7c542c6ad9e5415"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/LICENSE",
+      "bytes": 1065,
+      "sha256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/package.json",
+      "bytes": 19936,
+      "sha256": "d0fd7a2084d455b1651815bfbf9034e8b7dfb6571513727bec5d6cbc175a0b45"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/packages/browser-use/browser-use/src/index.ts",
+      "bytes": 1559,
+      "sha256": "34f69c863403138e93e9a26990174715f925fa6e27bca380c3970dc7ad527cd0"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/packages/client/ui-sidebar-browser/src/types.ts",
+      "bytes": 1292,
+      "sha256": "8a5f9a5219091b4bb530edfae282e231cf489945d47813e007a2c8b8584b0f2f"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/packages/client/ui-sidebar-right/src/client/service.ts",
+      "bytes": 35260,
+      "sha256": "3fb937c45dfa13c70d1d041528c5a0ecc75452427721ea31845dc27335846566"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/packages/client/ui-sidebar-right/src/client/tab-registry.ts",
+      "bytes": 17214,
+      "sha256": "5b58415daec7f9202bab494516bd20542ca938fbecef70b187414ac59b8b92d2"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/packages/experimental/browser-use-runtime/README.md",
+      "bytes": 6978,
+      "sha256": "bba4e29a4197cb76d60912757f49482e82f8e95ebea07ed858493ce55c392b29"
+    },
+    {
+      "path": "sources/dsh-v0.2.2-alpha.2/snapshot-manifest.json",
+      "bytes": 2410,
+      "sha256": "271bad9642c8fcd4ade7008b0d35329a3ec39ef18db30b3bdb6b2805f56bc19e"
+    },
+    {
+      "path": "sources/ego-release-observations.json",
+      "bytes": 949,
+      "sha256": "ad7d9519ee74bb5797aac0e3d592af533824d836dbe6c7126d6ce117c68be5a9"
+    },
+    {
+      "path": "sources/ego-upstream-LICENSE",
+      "bytes": 1066,
+      "sha256": "325b6f26ca9452fcfb81cc6f52e3889573a7c141e9d07ab35f678b7d95d48e52"
+    },
+    {
+      "path": "sources/ego-upstream-package--ego-browser--package.json",
+      "bytes": 1351,
+      "sha256": "65d251dfe992cccf54049ec9b3d061984243c157b57d36bd1bf7eb4785db4906"
+    },
+    {
+      "path": "sources/ego-upstream-README.md",
+      "bytes": 11462,
+      "sha256": "22ea6e93f9bf19f74561a1e7fb71e2de06dbf0d2f96a33bfda81c926a78fa5c2"
+    },
+    {
+      "path": "sources/host-upstream.json",
+      "bytes": 507,
+      "sha256": "d579a8879b616916e9c214fb4a8b5ed770886e895ff6648b5763d3c47e6a93be"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-browser-use/lib/types/index.d.ts",
+      "bytes": 1247,
+      "sha256": "701d7f33d91338c6e17ca7eb1a151dc0c2e13aa50da14baa2269f13ede58b907"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-browser-use/LICENSE",
+      "bytes": 1086,
+      "sha256": "e5b182b2fccc24c632788ed1e86a45e7a927d801bdf11c1b6b2a831854678826"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-browser-use/package.json",
+      "bytes": 1087,
+      "sha256": "b2646dff2d51458df7a938e6a190c33e6ccf67157c3267044350c8e7a3ced26e"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-browser-use/README.md",
+      "bytes": 3308,
+      "sha256": "accf9b0e8928b5506bda7f197c4248a91a583006fbdb4769737c93f0580b7e57"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-browser-use-0.2.1-rc.5.tgz",
+      "bytes": 5630,
+      "sha256": "1cbe6f9e064a73616a53626c492dfb3762fd02bc83118b91926ffc602a6c701b"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-browser-use-files.txt",
+      "bytes": 244,
+      "sha256": "f266192c3b455307daef35e58c09d5e247e6e86ece24fd621d18898de0876c61"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser/lib/types/index.d.ts",
+      "bytes": 204,
+      "sha256": "cc5e43f8c1f767ca4d3506a5046450ece84927ff6ba922f0c30826222c16c4d9"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser/lib/types/types.d.ts",
+      "bytes": 1377,
+      "sha256": "0341f78678cb280cc988caddbe5dd26e7faa5dbc6df9f8c65c35fe387a48c8a0"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser/LICENSE",
+      "bytes": 1086,
+      "sha256": "e5b182b2fccc24c632788ed1e86a45e7a927d801bdf11c1b6b2a831854678826"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser/package.json",
+      "bytes": 2186,
+      "sha256": "a23dcbb16e5bc535e630f5a986915fc363680825757496f7bb88801ea759f777"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser/README.md",
+      "bytes": 9301,
+      "sha256": "4abe379e9031f81c9d2121b80725e0c1c4a5ff2e3140b377527ebbbd598780fe"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser-0.2.1-rc.5.tgz",
+      "bytes": 33925,
+      "sha256": "6509f785ff5315409c39e24cc770a495e1fb61fbc2d4d0fa522a6d143121e31e"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/dsh-client-ui-sidebar-browser-files.txt",
+      "bytes": 1259,
+      "sha256": "623a806b85caa48838100e1215a647b7801113087ed6e18de0f630a04133322b"
+    },
+    {
+      "path": "sources/npm-0.2.1-rc.5/snapshot-manifest.json",
+      "bytes": 1384,
+      "sha256": "93682e6a4e7ac3b251ad0636cac2f50c0939d983ecce5cfad8ecf8ea59b3583b"
+    },
+    {
+      "path": "sources/README.md",
+      "bytes": 3292,
+      "sha256": "ca2b941b73868e6e6a33bb415fa77b0bd6cdca22582ed486db624efc74577ab3"
+    },
+    {
+      "path": "sources/technical-reference-notes.md",
+      "bytes": 3396,
+      "sha256": "14de16212c4b7f2a0a5c66a8e2a4ae1e7bddb7e933f24036682ba0afb6f6431c"
+    }
+  ]
+}

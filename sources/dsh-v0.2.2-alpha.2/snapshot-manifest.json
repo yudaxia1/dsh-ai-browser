@@ -1,0 +1,44 @@
+[
+  {
+    "path": "package.json",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/package.json",
+    "sha256": "D0FD7A2084D455B1651815BFBF9034E8B7DFB6571513727BEC5D6CBC175A0B45",
+    "status": "downloaded_for_read_only_review"
+  },
+  {
+    "path": "LICENSE",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/LICENSE",
+    "sha256": "EBB4F09972AEE8608BE255DEBAF78451A68E95C290F55C240DEC2ECFA16EA6BE",
+    "status": "downloaded_for_read_only_review"
+  },
+  {
+    "path": "packages/browser-use/browser-use/src/index.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/packages/browser-use/browser-use/src/index.ts",
+    "sha256": "34F69C863403138E93E9A26990174715F925FA6E27BCA380C3970DC7AD527CD0",
+    "status": "downloaded_for_read_only_review"
+  },
+  {
+    "path": "packages/client/ui-sidebar-right/src/client/tab-registry.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/packages/client/ui-sidebar-right/src/client/tab-registry.ts",
+    "sha256": "5B58415DAEC7F9202BAB494516BD20542CA938FBECEF70B187414AC59B8B92D2",
+    "status": "downloaded_for_read_only_review"
+  },
+  {
+    "path": "packages/client/ui-sidebar-right/src/client/service.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/packages/client/ui-sidebar-right/src/client/service.ts",
+    "sha256": "3FB937C45DFA13C70D1D041528C5A0ECC75452427721EA31845DC27335846566",
+    "status": "downloaded_for_read_only_review"
+  },
+  {
+    "path": "packages/client/ui-sidebar-browser/src/types.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/packages/client/ui-sidebar-browser/src/types.ts",
+    "sha256": "8A5F9A5219091B4BB530EDFAE282E231CF489945D47813E007A2C8B8584B0F2F",
+    "status": "downloaded_for_read_only_review"
+  },
+  {
+    "path": "packages/experimental/browser-use-runtime/README.md",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.2-alpha.2/packages/experimental/browser-use-runtime/README.md",
+    "sha256": "BBA4E29A4197CB76D60912757F49482E82F8E95EBEA07ED858493CE55C392B29",
+    "status": "downloaded_for_read_only_review"
+  }
+]

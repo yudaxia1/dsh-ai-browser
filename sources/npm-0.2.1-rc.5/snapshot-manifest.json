@@ -1,0 +1,33 @@
+[
+  {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-browser",
+    "version": "0.2.1-rc.5",
+    "metadata_url": "https://registry.npmjs.org/@deepseek-ai%2fdsh-client-ui-sidebar-browser/0.2.1-rc.5",
+    "tarball_url": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-sidebar-browser/-/dsh-client-ui-sidebar-browser-0.2.1-rc.5.tgz",
+    "expected_integrity": "sha512-FLKnqMp7aczPmxJrmCtBBYlinMTefHCtSu6H9/auXefTNKHCr7W6A1VEdubzgeiqX2XDsxMOIFVVMU/NdRq4Yw==",
+    "integrity_verified": true,
+    "selected_members": [
+      "package/LICENSE",
+      "package/package.json",
+      "package/README.md",
+      "package/lib/types/index.d.ts",
+      "package/lib/types/types.d.ts"
+    ],
+    "runtime_executed": false
+  },
+  {
+    "package": "@deepseek-ai/dsh-browser-use",
+    "version": "0.2.1-rc.5",
+    "metadata_url": "https://registry.npmjs.org/@deepseek-ai%2fdsh-browser-use/0.2.1-rc.5",
+    "tarball_url": "https://registry.npmjs.org/@deepseek-ai/dsh-browser-use/-/dsh-browser-use-0.2.1-rc.5.tgz",
+    "expected_integrity": "sha512-lmDtU9S8f6zkviGkLrUFqxBAdTZStiFI/dKNx4wLNwiRjHAc4SS01MJGxV6/dxbF4tai7vXQpgpgYvl8ZprdgQ==",
+    "integrity_verified": true,
+    "selected_members": [
+      "package/LICENSE",
+      "package/package.json",
+      "package/README.md",
+      "package/lib/types/index.d.ts"
+    ],
+    "runtime_executed": false
+  }
+]

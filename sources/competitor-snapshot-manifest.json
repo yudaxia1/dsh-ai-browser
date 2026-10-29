@@ -1,0 +1,195 @@
+{
+  "research_date": "2026-10-30",
+  "scope": "Public source snapshots only. Browser applications and dependencies were not installed or executed.",
+  "records": [
+    {
+      "repo": "citrolabs/ego-lite",
+      "retrieved_at_utc": "2026-10-29T16:31:49.437221+00:00",
+      "method": "git clone --depth 1 --filter=blob:none --no-checkout; git show pinned HEAD",
+      "files": [
+        {
+          "path": "README.md",
+          "snapshot": "ego-upstream-README.md",
+          "source_url": "https://github.com/citrolabs/ego-lite/blob/aecc5831fc5a9ea01a078b632185992a3a7ac448/README.md",
+          "bytes": 11462,
+          "sha256": "22ea6e93f9bf19f74561a1e7fb71e2de06dbf0d2f96a33bfda81c926a78fa5c2"
+        },
+        {
+          "path": "LICENSE",
+          "snapshot": "ego-upstream-LICENSE",
+          "source_url": "https://github.com/citrolabs/ego-lite/blob/aecc5831fc5a9ea01a078b632185992a3a7ac448/LICENSE",
+          "bytes": 1066,
+          "sha256": "325b6f26ca9452fcfb81cc6f52e3889573a7c141e9d07ab35f678b7d95d48e52"
+        },
+        {
+          "path": "package/ego-browser/package.json",
+          "snapshot": "ego-upstream-package--ego-browser--package.json",
+          "source_url": "https://github.com/citrolabs/ego-lite/blob/aecc5831fc5a9ea01a078b632185992a3a7ac448/package/ego-browser/package.json",
+          "bytes": 1351,
+          "sha256": "65d251dfe992cccf54049ec9b3d061984243c157b57d36bd1bf7eb4785db4906"
+        }
+      ],
+      "commit": "aecc5831fc5a9ea01a078b632185992a3a7ac448",
+      "commit_time": "2026-10-26T02:17:13-04:00"
+    },
+    {
+      "repo": "Fisfzy/dsh-ego-browser",
+      "retrieved_at_utc": "2026-10-29T16:31:53.723914+00:00",
+      "method": "git clone --depth 1 --filter=blob:none --no-checkout; git show pinned HEAD",
+      "files": [
+        {
+          "path": "README.md",
+          "snapshot": "competitor-ego-README.md",
+          "source_url": "https://github.com/Fisfzy/dsh-ego-browser/blob/50d3d8782521904af12157a0399bf563a8130299/README.md",
+          "bytes": 50699,
+          "sha256": "99b3b7f10a6fd0fa25db3ea3844f6c23e8c505a4e5db3a379e8e59c7054aaa50"
+        },
+        {
+          "path": "package.json",
+          "snapshot": "competitor-ego-package.json",
+          "source_url": "https://github.com/Fisfzy/dsh-ego-browser/blob/50d3d8782521904af12157a0399bf563a8130299/package.json",
+          "bytes": 3023,
+          "sha256": "4a5ee76f303f50190effc74d19261a67578d59cb89c80f1da3243d532ddc3452"
+        },
+        {
+          "path": "LICENSE",
+          "snapshot": "competitor-ego-LICENSE",
+          "source_url": "https://github.com/Fisfzy/dsh-ego-browser/blob/50d3d8782521904af12157a0399bf563a8130299/LICENSE",
+          "bytes": 1387,
+          "sha256": "8f1069df3335e56148c0e30415638921836c3efa72418cc79d09842a36e37384"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "snapshot": "competitor-ego-THIRD_PARTY_NOTICES.md",
+          "source_url": "https://github.com/Fisfzy/dsh-ego-browser/blob/50d3d8782521904af12157a0399bf563a8130299/THIRD_PARTY_NOTICES.md",
+          "bytes": 3508,
+          "sha256": "3e5c0c49b0e76215b3d3de0d81bed559484fd692f1c406569301b3add50de366"
+        },
+        {
+          "path": "src/index.ts",
+          "snapshot": "competitor-ego-src--index.ts",
+          "source_url": "https://github.com/Fisfzy/dsh-ego-browser/blob/50d3d8782521904af12157a0399bf563a8130299/src/index.ts",
+          "bytes": 152835,
+          "sha256": "a3db4afe941d5647d07fb2215e72a1228d4ff9a31b178fc2dee6d93d7619d846"
+        }
+      ],
+      "commit": "50d3d8782521904af12157a0399bf563a8130299",
+      "commit_time": "2026-10-29T23:03:48+08:00"
+    },
+    {
+      "repo": "ParticleLight/dsh-browser-plus",
+      "retrieved_at_utc": "2026-10-29T16:31:59.987123+00:00",
+      "method": "git clone --depth 1 --filter=blob:none --no-checkout; git show pinned HEAD",
+      "files": [
+        {
+          "path": "README.md",
+          "snapshot": "competitor-browser-plus-README.md",
+          "source_url": "https://github.com/ParticleLight/dsh-browser-plus/blob/cd1342270e2f15ca0a9cd51a44e81d38c54ec3f7/README.md",
+          "bytes": 7485,
+          "sha256": "0360473ad8edf51985d0eacbe0948f625ac6d1d87a68c8e4650ccb57cad905bb"
+        },
+        {
+          "path": "package.json",
+          "snapshot": "competitor-browser-plus-package.json",
+          "source_url": "https://github.com/ParticleLight/dsh-browser-plus/blob/cd1342270e2f15ca0a9cd51a44e81d38c54ec3f7/package.json",
+          "bytes": 3536,
+          "sha256": "ac84342e229b806cbb7fef39af6a3af3bd5240ff6214dee7205d1c774f85ecae"
+        },
+        {
+          "path": "LICENSE",
+          "snapshot": "competitor-browser-plus-LICENSE",
+          "source_url": "https://github.com/ParticleLight/dsh-browser-plus/blob/cd1342270e2f15ca0a9cd51a44e81d38c54ec3f7/LICENSE",
+          "bytes": 1114,
+          "sha256": "76e721de95b6609c522cea51dafeec509f23ee19e6a64bd30d60fd31faf5865a"
+        },
+        {
+          "path": "NOTICE.md",
+          "snapshot": "competitor-browser-plus-NOTICE.md",
+          "source_url": "https://github.com/ParticleLight/dsh-browser-plus/blob/cd1342270e2f15ca0a9cd51a44e81d38c54ec3f7/NOTICE.md",
+          "bytes": 431,
+          "sha256": "95e446b1d45535a324700806b366a23dc072d71fc58a7058a7f68acc130d7a6c"
+        }
+      ],
+      "commit": "cd1342270e2f15ca0a9cd51a44e81d38c54ec3f7",
+      "commit_time": "2026-10-22T10:29:23+08:00"
+    },
+    {
+      "repo": "wqty123/dsh-browser",
+      "retrieved_at_utc": "2026-10-29T16:32:05.520567+00:00",
+      "method": "git clone --depth 1 --filter=blob:none --no-checkout; git show pinned HEAD",
+      "files": [
+        {
+          "path": "README.md",
+          "snapshot": "competitor-builtin-browser-README.md",
+          "source_url": "https://github.com/wqty123/dsh-browser/blob/18504dc70f9af2961174721c4ec765017c81f411/README.md",
+          "bytes": 7988,
+          "sha256": "46c3fc15f1f7898fc37454d530a589d310cd7fe3a2ee4ddcd163942d4d15ec00"
+        },
+        {
+          "path": "package.json",
+          "snapshot": "competitor-builtin-browser-package.json",
+          "source_url": "https://github.com/wqty123/dsh-browser/blob/18504dc70f9af2961174721c4ec765017c81f411/package.json",
+          "bytes": 3542,
+          "sha256": "10eae4f43c0cd3edd4c088c4a447c8d7f8cf794bbe4af05785b14244389962ab"
+        },
+        {
+          "path": "LICENSE",
+          "snapshot": "competitor-builtin-browser-LICENSE",
+          "source_url": "https://github.com/wqty123/dsh-browser/blob/18504dc70f9af2961174721c4ec765017c81f411/LICENSE",
+          "bytes": 1081,
+          "sha256": "35c1874a9c04880617bf73815934f5fa7e1e4ac7adf47afedede9a11267cdf89"
+        },
+        {
+          "path": "docs/limitations.md",
+          "snapshot": "competitor-builtin-browser-docs--limitations.md",
+          "source_url": "https://github.com/wqty123/dsh-browser/blob/18504dc70f9af2961174721c4ec765017c81f411/docs/limitations.md",
+          "bytes": 8841,
+          "sha256": "50152535de0a04e4d33039edb29a82a7d5a25708d23873ed12932e4e7a0af8d5"
+        }
+      ],
+      "commit": "18504dc70f9af2961174721c4ec765017c81f411",
+      "commit_time": "2026-10-25T02:39:38+08:00"
+    }
+  ],
+  "static_checks": {
+    "fisfzy_unique_tool_names": 35,
+    "fisfzy_names": [
+      "ego_auth_flush",
+      "ego_captcha",
+      "ego_cdp",
+      "ego_check",
+      "ego_cli",
+      "ego_click",
+      "ego_dialog",
+      "ego_doctor",
+      "ego_download",
+      "ego_drag",
+      "ego_fill",
+      "ego_help",
+      "ego_hover",
+      "ego_http",
+      "ego_js",
+      "ego_key",
+      "ego_login_import",
+      "ego_navigate",
+      "ego_page_info",
+      "ego_read_element",
+      "ego_screenshot",
+      "ego_script",
+      "ego_scroll",
+      "ego_select",
+      "ego_snapshot",
+      "ego_space_close",
+      "ego_space_open",
+      "ego_status",
+      "ego_tabs",
+      "ego_upload",
+      "ego_wait",
+      "ego_wait_for_human",
+      "ego_wait_for_response",
+      "ego_wait_for_selector",
+      "ego_wait_for_url"
+    ],
+    "method": "Regex over pinned src/index.ts tool name declarations; no plugin execution"
+  }
+}

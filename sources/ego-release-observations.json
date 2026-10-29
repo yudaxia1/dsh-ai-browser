@@ -1,0 +1,22 @@
+{
+  "research_date": "2026-10-30",
+  "timezone": "Asia/Shanghai",
+  "observations": [
+    {
+      "repository": "citrolabs/ego-lite",
+      "web_url": "https://github.com/citrolabs/ego-lite/releases/latest",
+      "web_redirect": "https://github.com/citrolabs/ego-lite/releases/tag/v2.1.0",
+      "web_displayed_release_date": "16 Oct 03:22",
+      "tag": "v2.1.0",
+      "git_ls_remote_commit": "4cf79356509bccdead17863250b442f60a881c25",
+      "note": "Repository release, not a verified independent desktop binary version. CLI package version in current source is 0.1.0."
+    },
+    {
+      "repository": "Fisfzy/dsh-ego-browser",
+      "tag": "v0.9.7",
+      "git_ls_remote_commit": "50d3d8782521904af12157a0399bf563a8130299",
+      "current_source_package_version": "0.9.7",
+      "note": "Tag matches source HEAD. npm dist-tag and packaged artifact were not checked. The web fetch of releases/latest returned a stale v0.9.2 page."
+    }
+  ]
+}

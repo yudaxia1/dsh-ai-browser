@@ -1,0 +1,122 @@
+{
+  "name": "dsh-browser-plus",
+  "version": "0.5.2",
+  "description": "Enhanced shared browser for DeepSeek Harness: one visible window with isolated task views, a page task manager, non-stealing background tasks, built-in toolbar and operation trail, and pinned Electron 42.9.3 compositing.",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./browser": {
+      "types": "./lib/browser/runtime.d.ts",
+      "default": "./lib/browser/runtime.js"
+    },
+    "./browser-electron": {
+      "types": "./lib/browser-electron/entry.d.ts",
+      "default": "./lib/browser-electron/entry.js"
+    },
+    "./tool-browser": {
+      "types": "./lib/tool-browser/index.d.ts",
+      "default": "./lib/tool-browser/index.js"
+    },
+    "./command-browser": {
+      "types": "./lib/command-browser/index.d.ts",
+      "default": "./lib/command-browser/index.js"
+    },
+    "./http-browser": {
+      "types": "./lib/http-browser/index.d.ts",
+      "default": "./lib/http-browser/index.js"
+    },
+    "./task-todos": {
+      "types": "./lib/task-todos/index.d.ts",
+      "default": "./lib/task-todos/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./host-main": {
+      "default": "./lib/browser-electron/host-main.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src",
+    "client",
+    "docs",
+    "assets",
+    "scripts",
+    "screenshots.json",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "npm run build:icons && tsc -p tsconfig.json && npm run build:client",
+    "build:icons": "node scripts/build-icons.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "pretest": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "test:only": "node --test test/*.test.mjs",
+    "lint": "eslint src",
+    "smoke:electron-host": "node scripts/smoke-electron-host.mjs",
+    "smoke:browser-tools": "node scripts/smoke-browser-tools.mjs",
+    "smoke:chrome-world": "node scripts/smoke-chrome-world.mjs",
+    "test:orb-drag": "node scripts/test-orb-drag.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "browser",
+    "cdp"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ParticleLight/dsh-browser-plus.git"
+  },
+  "homepage": "https://github.com/ParticleLight/dsh-browser-plus",
+  "bugs": {
+    "url": "https://github.com/ParticleLight/dsh-browser-plus/issues"
+  },
+  "engines": {
+    "node": ">=22.19"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-llm": "^0.1.0-rc.1 || ^0.2.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "^0.1.0-rc.1 || ^0.2.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.1.0-rc.1 || ^0.2.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.11.0",
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.71.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ],
+      "platform": "web"
+    }
+  },
+  "optionalDependencies": {
+    "electron": "44.9.3"
+  }
+}

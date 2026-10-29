@@ -1,0 +1,10 @@
+package/LICENSE
+package/lib/types/brand.js
+package/lib/index.js
+package/lib/types/index.js
+package/package.json
+package/README.md
+package/README.zh.md
+package/lib/types/brand.d.ts
+package/lib/types/index.d.ts
+package/README.i18n.yaml

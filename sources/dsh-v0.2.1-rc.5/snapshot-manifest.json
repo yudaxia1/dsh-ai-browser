@@ -1,0 +1,50 @@
+[
+  {
+    "path": "package.json",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/package.json",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "LICENSE",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/LICENSE",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "packages/browser-use/browser-use/src/index.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/packages/browser-use/browser-use/src/index.ts",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "packages/client/ui-sidebar-browser/README.md",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/packages/client/ui-sidebar-browser/README.md",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "packages/client/ui-sidebar-right/src/client/tab-registry.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/packages/client/ui-sidebar-right/src/client/tab-registry.ts",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "packages/client/ui-sidebar-right/src/client/service.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/packages/client/ui-sidebar-right/src/client/service.ts",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "packages/client/ui-sidebar-browser/src/types.ts",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/packages/client/ui-sidebar-browser/src/types.ts",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "path": "packages/experimental/browser-use-runtime/README.md",
+    "source_url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.1-rc.5/packages/experimental/browser-use-runtime/README.md",
+    "status": "failed",
+    "error": "Response status code does not indicate success: 404 (Not Found)."
+  }
+]

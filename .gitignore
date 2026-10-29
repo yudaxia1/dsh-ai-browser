@@ -1,0 +1,12 @@
+node_modules/
+.data/
+.browser-studio/
+*.tgz
+!sources/**/*.tgz
+*.log
+.env
+.env.*
+!.env.example
+test-results/
+artifacts/
+.verification/
