@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城市图书馆 · 周末书单</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #fbfaf5; color: #173f36; font: 21px/1.4 system-ui, "Microsoft YaHei", sans-serif }
+  header, main { padding: 0 48px }
+  header { display: flex; align-items: center; gap: 14px; height: 86px; border-bottom: 1px solid #deded0 }
+  header strong { font-size: 27px; letter-spacing: 2px }
+  header span { margin-left: auto; color: #7b6128; background: #f5eace; padding: 6px 14px; border-radius: 6px }
+  h1 { font-size: 44px; margin: 28px 0 20px }
+  h2 { margin: 0 0 7px; font-size: 28px }
+  article, footer { display: flex; align-items: center; gap: 26px }
+  article { height: 128px; border-top: 1px solid #dfdfd1 }
+  article div, footer span { flex: 1 }
+  article svg { border-radius: 2px 5px 5px 2px; box-shadow: 2px 3px 4px #20383020 }
+  p { margin: 0; color: #647369 }
+  button { font: inherit; font-weight: 600; color: #185a48; background: transparent; border: 1px solid #729989;
+    width: 152px; height: 56px; border-radius: 10px; cursor: pointer }
+  button:disabled { cursor: default; background: #dfedde; border-color: transparent }
+  footer { margin-top: 12px; background: #ecf0e7; padding: 18px 22px; border-radius: 12px }
+  footer button { color: #fff; background: #145745; border: none }
+  footer button:disabled { color: #426454; background: #dae3d7 }
+  footer span { font-weight: 600 }
+</style>
+<header>
+  <svg width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4">
+    <path d="M2 6q7-2 14 3 7-5 14-3v20q-7-2-14 2-7-4-14-2ZM16 9v19"/>
+  </svg>
+  <strong>城市图书馆</strong><span>本地模拟模型 · 测试馆藏</span>
+</header>
+<main>
+  <h1>周末书单</h1>
+  <article>
+    <svg width="76" height="96" viewBox="0 0 76 96" aria-hidden="true">
+      <rect width="76" height="96" fill="#245c5a"/><circle fill="#f3b852" cx="48" cy="29" r="16"/>
+      <path fill="#9abf9e" d="M0 96V50h18V32h14v38h10V55h21V42h13v54Z"/>
+      <path d="M36 96V75l14-6h17" stroke="#fff8dc" stroke-width="6" fill="none"/>
+    </svg>
+    <div><h2>城市漫步</h2><p>街区与建筑　·　可借阅</p></div><button>加入书单</button>
+  </article>
+  <article>
+    <svg width="76" height="96" viewBox="0 0 76 96" aria-hidden="true">
+      <rect width="76" height="96" fill="#943f2a"/><path fill="#eda978" d="M0 8q58 0 38 65Q10 64 0 8"/>
+      <path fill="#f7d4a1" d="M76 26Q30 32 38 77q29 0 38-51"/><path d="M38 96V49" stroke="#fae5c4" stroke-width="3"/>
+    </svg>
+    <div><h2>草木笔记</h2><p>自然观察　·　可借阅</p></div><button>加入书单</button>
+  </article>
+  <article>
+    <svg width="76" height="96" viewBox="0 0 76 96" aria-hidden="true">
+      <rect width="76" height="96" fill="#2c4665"/><circle fill="#eeccc2" cx="26" cy="28" r="13"/>
+      <path fill="#c3d7de" d="M0 96V58L15 45 29 58 49 31 76 66V96Z"/><path fill="#5e8298" d="M0 96V63L28 82 76 52V96Z"/>
+    </svg>
+    <div><h2>回到山间</h2><p>旅行随笔　·　可借阅</p></div><button>加入书单</button>
+  </article>
+  <footer><span>选择一本想读的书</span><button disabled>确认书名</button></footer>
+</main>
+<script>
+  const summary = document.querySelector('footer span')
+  const confirmTitle = document.querySelector('footer button')
+  for (const button of document.querySelectorAll('article button')) {
+    button.onclick = () => {
+      const title = button.parentElement.querySelector('h2').innerText
+      button.disabled = true
+      button.textContent = '已加入'
+      summary.textContent = '待确认　《' + title + '》'
+      confirmTitle.disabled = false
+      fetch('/selected', { method: 'POST', body: title })
+      confirmTitle.onclick = () => {
+        summary.textContent = '已确认　《' + title + '》'
+        confirmTitle.disabled = true
+        confirmTitle.textContent = '人工已确认'
+        fetch('/reviewed', { method: 'POST', body: title })
+      }
+    }
+  }
+</script>
+</html>

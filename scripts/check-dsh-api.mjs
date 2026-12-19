@@ -5,12 +5,28 @@ import { pathToFileURL } from 'node:url'
 import { registerStudioTools } from '../src/host/tools.mjs'
 import { resolveHumanScope } from '../src/host/scope.mjs'
 
-const requireApi = createRequire(new URL('../.verification/dsh-api/package.json', import.meta.url))
+const rc4 = process.argv.includes('--04')
+const modern = rc4 || process.argv.includes('--03')
+const folder = rc4 ? 'dsh-04' : modern ? 'dsh-03' : 'dsh-api'
+const requireApi = createRequire(new URL('../.verification/' + folder + '/package.json', import.meta.url))
+const api = name => import(pathToFileURL(requireApi.resolve('@deepseek-ai/' + name)).href)
 const { defineTool } = await import(pathToFileURL(requireApi.resolve('@deepseek-ai/dsh-tools')).href)
-const { Session } = await import(pathToFileURL(requireApi.resolve('@deepseek-ai/dsh-session')).href)
+const id = 'browser-studio-api-check'
+let session, ctx
+if (modern) {
+  const { Context } = await api('cordis')
+  const { Session } = await api('dsh-session-store')
+  const { buildSessionHeader, checkSessionLog } = await api('dsh-session')
+  const { ArraySessionData, SessionDataService } = await api('dsh-session-data')
+  ctx = new Context()
+  const data = new ArraySessionData(checkSessionLog(id, buildSessionHeader(id), undefined, undefined, 'snapshot'), new SessionDataService(ctx))
+  session = Session.fromData(data, { mode: 'create' })
+} else {
+  const { Session } = await api('dsh-session')
+  session = Session.create(id)
+}
 const version = requireApi('@deepseek-ai/dsh-tools/package.json').version
-assert.equal(version, '0.2.1-rc.5')
-const session = Session.create('browser-studio-api-check')
+assert.equal(version, rc4 ? '0.3.0-rc.4' : modern ? '0.3.0-rc.3' : '0.2.1-rc.5')
 const registered = [], calls = []
 const workbench = {
   async execute(action, input, scope) {
@@ -21,8 +37,8 @@ const workbench = {
   },
 }
 registerStudioTools({ effect: fn => fn(), tools: { register(tool) { registered.push(tool); return () => {} } } }, workbench, defineTool)
-assert.equal(registered.length, 10)
-assert.equal(new Set(registered.map(x => x.name)).size, 10)
+assert.equal(registered.length, 16)
+assert.equal(new Set(registered.map(x => x.name)).size, 16)
 const execution = { agent: { session }, signal: new AbortController().signal }
 const create = registered.find(x => x.name === 'studio_task_create')
 const result = await create.execute({ title: 'Check', goal: 'Verify DSH API', sessionId: 'attacker-session', workspaceId: 'attacker-workspace' }, execution)
@@ -41,4 +57,5 @@ const sessions = { get: id => id === session.id ? session : undefined }
 assert.equal(resolveHumanScope(sessions, { sessionId: session.id }).actor, 'human')
 assert.throws(() => resolveHumanScope(sessions, { sessionId: session.id, workspaceId: 'other' }), /Workspace does not match/)
 assert.throws(() => resolveHumanScope(sessions, { sessionId: 'missing' }), /not active/)
+await ctx?.fiber.dispose()
 console.log(JSON.stringify({ apiVersion: version, schemasCompiled: registered.length, checks: ['genuine Session binding', 'schema required fields', 'presentation', 'missing agent rejected', 'cancellation', 'model image omission', 'human scope validation'], browserLaunched: false, dshStarted: false }, null, 2))

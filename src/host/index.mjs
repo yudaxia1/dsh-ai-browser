@@ -1,46 +1,39 @@
-/** Independent DSH plugin. It does not replace or fork a browser provider. */
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+/** Host owns every task binding. Only the DSH owner connection drives the panel. */
+import { isAbsolute, resolve } from 'node:path'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { createWorkbench } from '../core/index.mjs'
-import { createCsrfToken, createHttpHandler } from '../dev/http.mjs'
 import { resolveHumanScope, scopeForSession } from './scope.mjs'
 import { registerStudioTools, TOOL_SPECS } from './tools.mjs'
+import { hostInject, registerRemote } from './remote-host.mjs'
 
 export const name = 'browser-studio'
-export const inject = ['webServer', 'connection', 'sessions', 'tools']
+export const inject = [...hostInject, 'sessions', 'tools']
 
 export async function apply(ctx, config = {}) {
-  if (config === null || typeof config !== 'object' || Array.isArray(config)) throw new Error('browser-studio config must be an object')
+  if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('browser-studio config must be an object')
   for (const key of ['dataDirectory', 'browserPath']) {
-    if (config[key] !== undefined && (typeof config[key] !== 'string' || !config[key].trim())) throw new Error(`browser-studio ${key} must be a nonempty string`)
+    if (config[key] !== undefined && (typeof config[key] !== 'string' || !config[key].trim())) throw new Error(key + ' must be a nonempty string')
   }
-  for (const key of ['headless', 'allowLocalhost']) {
-    if (config[key] !== undefined && typeof config[key] !== 'boolean') throw new Error(`browser-studio ${key} must be boolean`)
-  }
-  const dataDir = resolve(config.dataDirectory ?? '.browser-studio')
-  const browserOptions = {
-    ...(config.browserPath ? { executablePath: config.browserPath } : {}),
-    headless: config.headless !== false,
-    allowLocalhost: config.allowLocalhost === true,
-  }
-  const workbench = await createWorkbench({ dataDir, browserOptions })
+  if (config.browserPath && !isAbsolute(config.browserPath)) throw new Error('browserPath must be an absolute path')
+  if (config.headless !== undefined && typeof config.headless !== 'boolean') throw new Error('headless must be boolean')
+  if (config.allowLocalhost !== undefined && typeof config.allowLocalhost !== 'boolean') throw new Error('allowLocalhost must be boolean')
+  const workbench = await createWorkbench({
+    dataDir: resolve(config.dataDirectory ?? '.browser-studio'),
+    browserOptions: { executablePath: config.browserPath, headless: config.headless !== false, allowLocalhost: config.allowLocalhost === true },
+  })
   ctx.effect(() => () => workbench.dispose(), 'browser-studio.runtime')
-  const hostWorkbench = {
+  const host = {
     async execute(action, input, scope) {
       const result = await workbench.execute(action, input, scope)
       if (action !== 'diagnostics') return result
-      return { ...result, dsh: { registeredTools: TOOL_SPECS.filter(spec => ctx.tools.get(spec.name) !== undefined).map(spec => spec.name) } }
+      const registeredTools = TOOL_SPECS.filter(spec => ctx.tools.get(spec.name) !== undefined).map(spec => spec.name)
+      return { ...result, dsh: { registeredTools } }
     },
   }
-  const csrfToken = createCsrfToken()
-  const handler = createHttpHandler({
-    workbench: hostWorkbench, publicDir: fileURLToPath(new URL('./public/', import.meta.url)), csrfToken, embedded: true,
-    resolveScope: body => resolveHumanScope(ctx.sessions, body),
-    requestRejection: req => ctx.connection.requestRejection(req),
+  registerRemote(ctx, async (sessionId, action, input) => {
+    const scope = resolveHumanScope(ctx.sessions, { sessionId })
+    return host.execute(action, input, scope)
   })
-  ctx.effect(() => ctx.webServer.register({ kind: 'prefix', path: '/browser-studio', handler }), 'browser-studio.assets')
-  ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/api/browser-studio', handler }), 'browser-studio.api')
-  registerStudioTools(ctx, hostWorkbench, defineTool)
-  ctx.on('agent/disposed', async ({ agent }) => { await workbench.disposeScope(scopeForSession(agent.session, 'agent')) })
+  registerStudioTools(ctx, host, defineTool)
+  ctx.on('agent/disposed', async ({ agent }) => { await workbench.disposeScope(scopeForSession(agent.session)) })
 }

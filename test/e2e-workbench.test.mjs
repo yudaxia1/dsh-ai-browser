@@ -59,7 +59,7 @@ test('real Chromium research workflow preserves evidence, isolation, and human c
     initialObservation = observed.observation;
     assert.equal(new URL(initialObservation.url).origin, site.url);
     assert.match(initialObservation.text, /Alpha Studio stores research evidence/);
-    assert.match(initialObservation.screenshotDataUrl, /^data:image\/png;base64,iVBOR/);
+    assert.equal(initialObservation.screenshotDataUrl, undefined);
     await assert.rejects(workbench.execute('addEvidence', { taskId: task.id, quote: 'This quote does not occur on this fixture page.' }, human), hasCode('INVALID_QUOTE'));
     ({ task } = await workbench.execute('addEvidence', { taskId: task.id, quote, note: '用于核对来源引用。' }, human));
     assert.equal(task.evidence.length, 1);

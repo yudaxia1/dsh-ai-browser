@@ -1,12 +1,14 @@
 import { mkdir, readFile, writeFile, rename, rm, open } from 'node:fs/promises';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
-import { BrowserRuntimePool, validateBrowserUrl } from './browser-runtime.mjs';
+import { randomUUID, createHash } from 'node:crypto';
+import { BrowserRuntimePool } from './browser-runtime.mjs';
+import { validateBrowserUrl } from './browser-url.mjs';
 import { WorkbenchError, requireText } from './errors.mjs';
 
-const ACTIONS = new Set(['list', 'create', 'get', 'update', 'delete', 'navigate', 'observe', 'click', 'fill', 'handoff', 'resume', 'stop', 'addEvidence', 'removeEvidence', 'report', 'diagnostics']);
-const HUMAN_ONLY = new Set(['handoff', 'resume', 'stop', 'delete']);
-const WRITE_ACTIONS = new Set(['navigate', 'click', 'fill']);
+const HUMAN_ONLY = new Set(['handoff', 'takeover', 'resume', 'stop', 'delete', 'frame', 'releaseView', 'interact', 'controlPage', 'vision']);
+const ACTIONS = new Set([...HUMAN_ONLY, 'list', 'move', 'screenshot', 'point', 'selectTab', 'requestHuman', 'finish', 'create', 'get', 'update', 'navigate', 'observe', 'click', 'fill', 'addEvidence', 'removeEvidence', 'report', 'diagnostics']);
+const WRITE_ACTIONS = new Set(['navigate', 'click', 'fill', 'selectTab', 'move', 'screenshot', 'point']);
+const activity = { navigate: '正在打开网页', click: '正在点击控件', fill: '正在填写表单', observe: '正在读取网页', move: '正在浏览页面', selectTab: '正在切换标签页', screenshot: '正在查看画面', point: '正在定位点击位置', addEvidence: '正在核对来源' };
 const SCHEMA_VERSION = 1;
 
 function copy(value) { return structuredClone(value); }
@@ -26,7 +28,7 @@ export async function createWorkbench(options) {
 
 /** Persist tasks/evidence while owning browser contexts only for live tasks. */
 export class Workbench {
-  constructor({ dataDir, browserOptions = {}, runtimeFactory } = {}) {
+  constructor({ dataDir, browserOptions = {}, runtimeFactory, pool } = {}) {
     if (typeof dataDir !== 'string' || !dataDir.trim()) throw new WorkbenchError('INVALID_CONFIG', 'dataDir is required.');
     this.dataDir = path.resolve(dataDir);
     this.browserOptions = browserOptions;
@@ -39,9 +41,13 @@ export class Workbench {
     this.queues = new Map();
     this.needsObservation = new Set();
     this.persisting = Promise.resolve();
-    this.pool = new BrowserRuntimePool(browserOptions);
+    this.pool = pool ?? new BrowserRuntimePool(browserOptions);
+    this.activity = new Map();
+    this.vision = new Map();
+    this.frames = new Map();
+    this.transfers = new Set();
     // Tests can inject a deterministic browser without mocking persistence or ownership.
-    this.runtimeFactory = runtimeFactory ?? (() => this.pool.create());
+    this.runtimeFactory = runtimeFactory ?? (task => this.pool.create(task));
     this.closed = false;
     this.disposePromise = null;
   }
@@ -59,12 +65,12 @@ export class Workbench {
     for (const stored of persisted.tasks) {
       validateStoredTask(stored);
       const task = copy(stored);
-      if (task.page || task.status === 'running') {
+      if (task.status !== 'stopped' && (task.page || task.status === 'running')) {
         task.status = 'stopped';
         task.controller = 'human';
         task.controlEpoch += 1;
         if (task.page) task.page.live = false;
-        task.lastError = 'The previous browser session ended. Saved evidence is available; create a new task to continue browsing.';
+        task.lastError = 'DSH 的连接已结束。来源与任务记录已保留。';
         task.updatedAt = now();
         this.addEvent(task, 'recovered', 'Saved notes restored. A live browser page was not restored.');
       }
@@ -133,8 +139,16 @@ export class Workbench {
     task.updatedAt = now();
   }
 
-  publicTask(task) {
+  publicTask(task, panel = false) {
     const { scope, ...visible } = task;
+    if (this.transfers.has(task.id)) visible.transferring = true;
+    visible.visionEnabled = this.vision.has(task.id);
+    const runtime = this.runtimes.get(task.id);
+    if (task.controller === 'agent') {
+      if (runtime?.pointer) visible.pointer = runtime.pointer;
+      if (this.activity.has(task.id)) visible.activity = this.activity.get(task.id);
+    }
+    if (panel && runtime?.panelPage && task.controller === 'human' && task.status === 'running') visible.page = runtime.panelPage;
     return copy(visible);
   }
 
@@ -150,9 +164,16 @@ export class Workbench {
     return operation;
   }
 
-  enqueue(task, work) {
+  enqueue(task, work, trackErrors = false) {
     const previous = this.queues.get(task.id) ?? Promise.resolve();
-    const queued = previous.catch(() => {}).then(work);
+    const queued = previous.catch(() => {}).then(async () => {
+      if (!trackErrors) return work();
+      try { return await work(); }
+      catch (error) {
+        await this.recordFailure(task, error);
+        throw wrapRuntimeError(error);
+      } finally { this.activity.delete(task.id); }
+    });
     this.queues.set(task.id, queued);
     void queued.finally(() => { if (this.queues.get(task.id) === queued) this.queues.delete(task.id); }).catch(() => {});
     return queued;
@@ -160,7 +181,8 @@ export class Workbench {
 
   assertControl(task, input, scope) {
     if (task.status === 'stopped') throw new WorkbenchError('TASK_STOPPED', 'This task has stopped. Create a new task to browse again.', 409);
-    if (task.controller !== scope.actor || !Number.isInteger(input.controlEpoch) || input.controlEpoch !== task.controlEpoch) throw new WorkbenchError('CONTROL_LOST', 'Control changed. Refresh task state before acting.', 409);
+    if (input.signal?.aborted) throw new WorkbenchError('CONTROL_LOST', 'The tool call was cancelled. Inspect the page before any further action.', 409);
+    if (this.transfers.has(task.id) || task.controller !== scope.actor || !Number.isInteger(input.controlEpoch) || input.controlEpoch !== task.controlEpoch) throw new WorkbenchError('CONTROL_LOST', 'Control changed. Refresh task state before acting.', 409);
   }
 
   async runtimeFor(task) {
@@ -176,8 +198,21 @@ export class Workbench {
     this.validateScope(scope);
     if (!ACTIONS.has(action) || !isObject(input)) throw new WorkbenchError('INVALID_ACTION', 'Unknown action or malformed input.');
     if (HUMAN_ONLY.has(action) && scope.actor !== 'human') throw new WorkbenchError('HUMAN_ACTION_REQUIRED', 'This control action must come from the human workbench UI.', 403);
-    if (action === 'list') return { tasks: [...this.tasks.values()].filter(task => task.scope === scopeKey(scope)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(task => this.publicTask(task)) };
-    if (action === 'diagnostics') return { ...(await this.pool.diagnostics()), activeTasks: this.runtimes.size, savedTasks: [...this.tasks.values()].filter(task => task.scope === scopeKey(scope)).length, storageFormat: SCHEMA_VERSION };
+    if (action === 'list') {
+      const owned = [...this.tasks.values()].filter(task => task.scope === scopeKey(scope)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      if (input.compact && scope.actor === 'human') {
+        const revision = createHash('sha256').update(owned.map(task => [task.id, task.timeline.at(-1)?.id, task.page?.observedAt, this.runtimes.get(task.id)?.panelPage?.observedAt, this.activity.get(task.id), this.vision.has(task.id), task.controlEpoch, this.transfers.has(task.id)].join('/')).join('|')).digest('base64url');
+        if (revision === input.revision) return { unchanged: true };
+        return { revision, tasks: owned.map(task => this.publicTask({ ...task, timeline: task.timeline.slice(-6) }, true)) };
+      }
+      return { tasks: owned.map(task => this.publicTask(task)) };
+    }
+    if (action === 'diagnostics') {
+      const { executablePath, candidates, ...info } = await this.pool.diagnostics();
+      const owned = [...this.tasks.values()].filter(task => task.scope === scopeKey(scope));
+      const count = owned.filter(task => this.runtimes.has(task.id)).length;
+      return { ...info, activeContexts: count, activeTasks: count, savedTasks: owned.length, storageFormat: SCHEMA_VERSION };
+    }
     if (action === 'create') {
       const task = {
         id: randomUUID(), scope: scopeKey(scope), title: requireText(input.title, 'title', 200), goal: requireText(input.goal, 'goal', 5000, { optional: true }),
@@ -191,40 +226,39 @@ export class Workbench {
     requireText(input.taskId, 'taskId', 100);
     const task = this.taskFor(input, scope);
     if (action === 'get') return { task: this.publicTask(task) };
-
-    if (['handoff', 'resume', 'stop', 'delete'].includes(action)) {
-      if (action === 'resume' && task.status === 'stopped') throw new WorkbenchError('TASK_STOPPED', 'A stopped task cannot regain control. Create a new task.', 409);
-      // Revoke queued input before waiting for any operation already in progress.
-      task.controlEpoch += 1;
-      task.controller = action === 'resume' ? 'agent' : 'human';
-      if (action === 'stop' || action === 'delete') task.status = 'stopped';
-      this.needsObservation.add(task.id);
-      this.addEvent(task, action, action === 'handoff' ? 'Human control requested; old queued inputs revoked.' : action === 'resume' ? 'Agent control granted; a fresh observation is required.' : 'Task input stopped.');
-      await this.persist();
-      return this.enqueue(task, async () => {
-        this.taskFor(input, scope);
-        const runtime = this.runtimes.get(task.id);
-        if (action === 'stop' || action === 'delete') {
-          if (runtime) await runtime.close();
-          this.runtimes.delete(task.id);
-          this.needsObservation.delete(task.id);
-          task.status = 'stopped';
-          if (task.page) task.page.live = false;
-        } else if (runtime) await runtime.invalidateSnapshot();
-        if (action === 'delete') {
-          this.tasks.delete(task.id);
-          await rm(path.join(this.dataDir, 'evidence', task.id), { recursive: true, force: true });
-          await rm(path.join(this.dataDir, 'reports', `${task.id}.md`), { force: true });
-        }
-        await this.persist();
-        return { task: this.publicTask(task), ...(action === 'delete' ? { deleted: true } : {}) };
-      });
+    if (action === 'vision') {
+      if (typeof input.enabled !== 'boolean') throw new WorkbenchError('INVALID_INPUT', 'A boolean is required.');
+      if (input.controlEpoch !== task.controlEpoch || this.transfers.has(task.id) || !task.page?.live || task.status !== 'running') throw new WorkbenchError('CONTROL_LOST', 'Page control changed.', 409);
+      if (input.enabled) this.vision.set(task.id, Symbol());
+      else this.vision.delete(task.id);
+      const runtime = this.runtimes.get(task.id);
+      if (runtime) runtime.visual = null;
+      return { task: this.publicTask(task, true) };
     }
+    if (['frame', 'interact', 'releaseView', 'controlPage'].includes(action)) return this.live(action, task, input, scope);
 
+    if (action === 'requestHuman' || action === 'finish') {
+      this.assertControl(task, input, scope);
+      if (scope.actor !== 'agent' || !task.page?.live) throw new WorkbenchError('PAGE_NOT_OPEN', 'Open a page first.', 409);
+      if (action === 'requestHuman') {
+        task.reason = requireText(input.reason, 'reason', 240);
+        action = 'takeover';
+      }
+    }
+    if (['takeover', 'handoff', 'resume', 'stop', 'delete', 'finish'].includes(action)) return this.transfer(action, task, input, scope);
+    const epoch = task.controlEpoch;
+    const grant = this.vision.get(task.id);
+    const imageAllowed = () => grant !== undefined && grant === this.vision.get(task.id) && !this.closed &&
+      task.controlEpoch === epoch && task.controller === scope.actor && !this.transfers.has(task.id);
     return this.enqueue(task, async () => {
       // A queued operation must not survive a delete or a changed controller.
       this.taskFor(input, scope);
-      if (WRITE_ACTIONS.has(action)) this.assertControl(task, input, scope);
+      const authorize = () => this.assertControl(task, input, scope);
+      if (WRITE_ACTIONS.has(action)) authorize();
+      if (scope.actor === 'agent' && ['observe', 'addEvidence'].includes(action) && (this.transfers.has(task.id) || task.controller !== 'agent' || epoch !== task.controlEpoch)) {
+        throw new WorkbenchError('CONTROL_LOST', 'The user has control. Do not read this page until they return it to DSH.', 409);
+      }
+      if (activity[action]) this.activity.set(task.id, activity[action]);
       if (action === 'update') {
         if (input.title !== undefined) task.title = requireText(input.title, 'title', 200);
         if (input.goal !== undefined) task.goal = requireText(input.goal, 'goal', 5000, { optional: true });
@@ -233,44 +267,53 @@ export class Workbench {
         const url = validateBrowserUrl(requireText(input.url, 'url', 8000), this.browserOptions);
         let runtime = this.runtimes.get(task.id);
         if (!runtime) {
-          runtime = await this.runtimeFactory();
+          runtime = await this.runtimeFactory(task);
           this.runtimes.set(task.id, runtime);
+          runtime.onTabsChanged = () => {
+            if (task.controller === 'human' && task.status === 'running' && runtime.metadata) {
+              void runtime.metadata().then(page => { if (task.controller === 'human') runtime.panelPage = page; }).catch(() => {});
+            }
+          };
         }
-        // Launch can take time, so a handoff during launch must be checked again.
         this.assertControl(task, input, scope);
-        try {
-          task.page = await runtime.navigate(url);
-          task.status = 'running';
-          task.lastError = null;
-          this.needsObservation.add(task.id);
-          this.addEvent(task, 'navigated', `Opened ${task.page.url}`);
-        } catch (error) {
-          task.status = 'failed'; task.lastError = safeErrorMessage(error);
-          this.addEvent(task, 'error', task.lastError);
-          await this.persist();
-          throw wrapRuntimeError(error);
+        task.page = await runtime.navigate(url, authorize);
+        task.status = 'running';
+        task.lastError = null;
+        this.needsObservation.add(task.id);
+        this.addEvent(task, 'navigated', '已打开页面');
+      } else if (action === 'selectTab') {
+        const runtime = await this.runtimeFor(task);
+        task.page = await runtime.selectTab(requireText(input.pageLabel, 'pageLabel', 30), authorize);
+        this.needsObservation.add(task.id);
+        this.addEvent(task, 'selectTab', '切换到 ' + task.page.label);
+      } else if (action === 'screenshot' || action === 'point') {
+        if (!imageAllowed()) throw new WorkbenchError('VISION_DISABLED', 'AI screenshots are off for this task. Use the structured controls, or ask the user to enable AI 看图 in the sidebar.', 403);
+        const runtime = await this.runtimeFor(task);
+        if (action === 'screenshot') {
+          const shot = await runtime.screenshot();
+          this.assertControl(task, input, scope);
+          if (!imageAllowed()) throw new WorkbenchError('VISION_DISABLED', 'Image access was revoked.', 403);
+          return { task: this.publicTask(task), shot, imageAllowed };
         }
+        task.page = await runtime.pointAction(input.shotId, input.x, input.y, authorize);
+        this.needsObservation.add(task.id);
+        this.addEvent(task, 'click', '根据画面点击网页');
+      } else if (action === 'move') {
+        const runtime = await this.runtimeFor(task);
+        task.page = await runtime.move(input.command, input.amount, authorize);
+        this.needsObservation.add(task.id);
+        this.addEvent(task, 'move', '浏览网页');
       } else if (action === 'observe') {
         const runtime = await this.runtimeFor(task);
-        let observation;
-        try { observation = await runtime.observe(); }
-        catch (error) {
-          const wrapped = wrapRuntimeError(error);
-          task.lastError = wrapped.message;
-          if (wrapped.code === 'RUNTIME_DISCONNECTED') {
-            task.status = 'failed';
-            if (task.page) task.page.live = false;
-          }
-          this.needsObservation.add(task.id);
-          this.addEvent(task, 'error', wrapped.message);
-          await this.persist();
-          throw wrapped;
-        }
+        const query = requireText(input.query, 'query', 120, { optional: true });
+        const observation = await runtime.observe({ query });
+        this.assertObservation(task, epoch);
         task.page = pageFromObservation(observation, task.page);
         // Agent writes after resume require an observation made by that agent.
         if (scope.actor === task.controller) this.needsObservation.delete(task.id);
         task.lastError = null;
         await this.persist();
+        this.assertObservation(task, epoch);
         return { task: this.publicTask(task), observation };
       } else if (action === 'click' || action === 'fill') {
         if (this.needsObservation.has(task.id)) throw new WorkbenchError('FRESH_OBSERVATION_REQUIRED', 'Observe this page with the current controller before acting.', 409);
@@ -279,20 +322,15 @@ export class Workbench {
         const snapshotId = requireText(input.snapshotId, 'snapshotId', 100);
         if (action === 'fill' && (typeof input.value !== 'string' || input.value.length > 20000)) throw new WorkbenchError('INVALID_INPUT', 'value must be a string of at most 20000 characters.');
         const value = action === 'fill' ? input.value : undefined;
-        try { task.page = action === 'click' ? await runtime.click(ref, snapshotId) : await runtime.fill(ref, value, snapshotId); }
-        catch (error) {
-          const wrapped = wrapRuntimeError(error);
-          this.needsObservation.add(task.id);
-          task.lastError = wrapped.message;
-          this.addEvent(task, 'error', wrapped.message);
-          await this.persist();
-          throw wrapped;
-        }
+        const label = requireText(input.label, 'label', 60, { optional: true });
+        task.page = action === 'click' ? await runtime.click(ref, snapshotId, label, authorize) : await runtime.fill(ref, value, snapshotId, authorize);
         this.needsObservation.add(task.id);
-        this.addEvent(task, action, action === 'click' ? `Clicked reference ${ref}. Observe again to verify the outcome.` : `Filled reference ${ref}.`);
+        this.addEvent(task, action, action === 'click' ? label || '点击页面控件' : '填写页面字段');
       } else if (action === 'addEvidence') {
         const runtime = await this.runtimeFor(task);
         const observation = await runtime.observe();
+        this.assertObservation(task, epoch);
+        this.needsObservation.add(task.id);
         const observedText = normalizedText(observation.text);
         const provided = requireText(input.quote, 'quote', 12000, { optional: true });
         const quote = provided ? normalizedText(provided) : observedText.slice(0, 1200);
@@ -324,9 +362,165 @@ export class Workbench {
         await this.persist();
         return { task: this.publicTask(task), markdown, filename: `${safeFilename(task.title)}-sources.md` };
       }
+      if (['click', 'fill', 'selectTab', 'move', 'point'].includes(action)) task.lastError = null;
+      // Keep input and readback in one queue slot. Never repeat the mutation
+      // when a popup or redirect makes the resulting observation unavailable.
+      let readback;
+      if (input.observeAfter === true && WRITE_ACTIONS.has(action) && scope.actor === 'agent') {
+        this.assertControl(task, input, scope);
+        const runtime = await this.runtimeFor(task);
+        try {
+          authorize();
+          const observation = await runtime.observe({ limit: 40, textLimit: 4000 });
+          this.assertControl(task, input, scope);
+          task.page = pageFromObservation(observation, task.page);
+          this.needsObservation.delete(task.id);
+          readback = { observation };
+        } catch (error) {
+          if (['RUNTIME_DISCONNECTED', 'CONTROL_LOST'].includes(error?.code)) throw error;
+          this.needsObservation.add(task.id);
+          readback = { notice: 'Action sent. Read the page with studio_browser_observe. Do not repeat the action.' };
+        }
+      }
       await this.persist();
-      return { task: this.publicTask(task) };
+      if (readback) this.assertControl(task, input, scope);
+      return { task: this.publicTask(task), ...readback };
+    }, true);
+  }
+
+  assertObservation(task, epoch) {
+    if (epoch !== task.controlEpoch) throw new WorkbenchError('CONTROL_LOST', 'Control changed while observing the page.', 409);
+  }
+
+  // Frames must stay live during slow model calls. Only page mutations share
+  // the task writer queue. Input and frame contents never enter persistence.
+  async live(action, task, input, scope) {
+    const check = () => {
+      this.taskFor(input, scope);
+      if (this.closed || task.status === 'stopped') throw new WorkbenchError('TASK_STOPPED', 'Task stopped.', 409);
+      if (this.transfers.has(task.id) || input.controlEpoch !== task.controlEpoch ||
+          (['interact', 'controlPage'].includes(action) && task.controller !== 'human')) {
+        throw new WorkbenchError('CONTROL_LOST', 'Page control changed.', 409);
+      }
+      if (!task.page?.live) throw new WorkbenchError('PAGE_UNAVAILABLE', 'No live page.', 409);
+    };
+    check();
+    const runtime = await this.runtimeFor(task);
+    check();
+    if (action === 'releaseView') {
+      this.frames.delete(task.id);
+      await runtime.releaseView();
+      return { ok: true };
+    }
+    if (action === 'frame') {
+      let flight = this.frames.get(task.id);
+      if (!flight) {
+        flight = runtime.frame(input.after);
+        this.frames.set(task.id, flight);
+      }
+      try {
+        const value = await flight;
+        check();
+        return value;
+      } catch (error) {
+        if (error.code === 'RUNTIME_DISCONNECTED') await this.recordFailure(task, error);
+        throw wrapRuntimeError(error);
+      } finally {
+        if (this.frames.get(task.id) === flight) this.frames.delete(task.id);
+      }
+    }
+    return this.enqueue(task, async () => {
+      check();
+      if (action === 'controlPage') {
+        runtime.panelPage = await runtime.control(input.command, input.pageLabel);
+        check();
+        return { ok: true };
+      }
+      const result = await runtime.interact(input.seq, input.event);
+      check();
+      return result;
     });
+  }
+
+  async transfer(action, task, input, scope) {
+    const stopping = action === 'stop' || action === 'delete';
+    if (!stopping && task.status === 'stopped') throw new WorkbenchError('TASK_STOPPED', 'This task is no longer connected.', 409);
+    if (action === 'takeover' && !task.page?.live) throw new WorkbenchError('PAGE_UNAVAILABLE', 'No live page.', 409);
+    if (!stopping && (this.transfers.has(task.id) ||
+      (input.controlEpoch !== undefined && input.controlEpoch !== task.controlEpoch) ||
+      task.controller !== (action === 'resume' ? 'human' : 'agent'))) throw new WorkbenchError('CONTROL_LOST', 'The task controller changed.', 409);
+    const epoch = ++task.controlEpoch;
+    task.controller = 'human';
+    if (stopping) task.status = 'stopped';
+    this.transfers.add(task.id);
+    this.frames.delete(task.id);
+    this.runtimes.get(task.id)?.view?.clear();
+    this.needsObservation.add(task.id);
+    return this.enqueue(task, async () => {
+      try {
+        this.taskFor(input, scope);
+        const runtime = this.runtimes.get(task.id);
+        if (stopping) {
+          this.vision.delete(task.id);
+          await runtime?.close();
+          this.runtimes.delete(task.id);
+          this.needsObservation.delete(task.id);
+          task.status = 'stopped';
+          if (task.page) task.page.live = false;
+          this.addEvent(task, action, '任务页面已关闭');
+          if (action === 'delete') {
+            this.tasks.delete(task.id);
+            await rm(path.join(this.dataDir, 'evidence', task.id), { recursive: true, force: true });
+            await rm(path.join(this.dataDir, 'reports', task.id + '.md'), { force: true });
+          }
+        } else {
+          if (task.controlEpoch !== epoch) throw new WorkbenchError('CONTROL_LOST', 'Transfer cancelled.', 409);
+          await runtime?.invalidateSnapshot();
+          if (runtime) {
+            runtime.pointer = null;
+            runtime.panelPage = null;
+          }
+          if (action === 'resume') {
+            if (runtime?.metadata) task.page = await runtime.metadata();
+            if (task.controlEpoch !== epoch) throw new WorkbenchError('CONTROL_LOST', 'Transfer cancelled.', 409);
+            task.controller = 'agent';
+            delete task.reason;
+            delete task.completed;
+          } else if (action === 'finish') {
+            task.completed = true;
+            this.vision.delete(task.id);
+          }
+          task.lastError = null;
+          this.addEvent(task, action, action === 'resume' ? '已交还 AI，操作前重新读取页面' : action === 'finish' ? '结果页已交给你' : '已暂停 AI，等待你操作');
+        }
+      } catch (error) {
+        if (epoch === task.controlEpoch) await this.recordFailure(task, error);
+        throw wrapRuntimeError(error);
+      } finally {
+        if (epoch === task.controlEpoch) this.transfers.delete(task.id);
+      }
+      await this.persist();
+      return { task: this.publicTask(task), ...(action === 'delete' ? { deleted: true } : {}) };
+    });
+  }
+
+  async recordFailure(task, error) {
+    const wrapped = wrapRuntimeError(error);
+    if (['CONTROL_LOST', 'TASK_STOPPED', 'TASK_NOT_FOUND', 'FRESH_OBSERVATION_REQUIRED', 'INVALID_QUOTE', 'INVALID_INPUT', 'INVALID_URL', 'LOCAL_ADDRESS_DISABLED'].includes(wrapped.code)) return;
+    if (task.status === 'stopped' || this.tasks.get(task.id) !== task) return;
+    if (wrapped.code === 'RUNTIME_DISCONNECTED') {
+      task.controller = 'human';
+      this.vision.delete(task.id);
+      if (!this.transfers.has(task.id)) task.controlEpoch++;
+      task.status = 'stopped';
+      if (task.page) task.page.live = false;
+      await this.runtimes.get(task.id)?.close();
+      this.runtimes.delete(task.id);
+    } else if (!task.page) task.status = 'failed';
+    task.lastError = wrapped.message;
+    this.needsObservation.add(task.id);
+    this.addEvent(task, 'error', wrapped.message);
+    await this.persist();
   }
 
   /** Trusted host lifecycle hook; never expose it as a model/client operation. */
@@ -334,7 +528,7 @@ export class Workbench {
     if (this.closed) return;
     this.validateScope(scope);
     const owned = [...this.tasks.values()].filter(task => task.scope === scopeKey(scope));
-    await Promise.all(owned.map(task => this.execute('stop', { taskId: task.id }, { ...scope, actor: 'human' })));
+    await Promise.all(owned.filter(task => task.status !== 'stopped').map(task => this.execute('stop', { taskId: task.id }, { ...scope, actor: 'human' })));
   }
 
   /** Stop admitting work, drain in-flight task operations, then release owned contexts. */
@@ -347,10 +541,11 @@ export class Workbench {
       await Promise.allSettled([...this.runtimes.values()].map(runtime => runtime.close()));
       this.runtimes.clear();
       for (const task of this.tasks.values()) {
-        if (task.page || task.status === 'running') {
+        if (task.status !== 'stopped' && (task.page || task.status === 'running')) {
           task.status = 'stopped';
           if (task.page) task.page.live = false;
-          this.addEvent(task, 'stopped', 'Workbench shutdown ended the live browser session.');
+          task.controller = 'human';
+          this.addEvent(task, 'stopped', 'DSH 连接已结束');
         }
       }
       try {
@@ -363,7 +558,7 @@ export class Workbench {
 }
 
 function pageFromObservation(observation, previous) {
-  return { id: observation.id ?? previous?.id ?? randomUUID(), url: observation.url, title: observation.title, revision: observation.revision, observedAt: observation.observedAt ?? now(), live: true };
+  return { ...(observation.label ? { label: observation.label, tabs: observation.tabs } : {}), id: observation.id ?? previous?.id ?? randomUUID(), url: observation.url, title: observation.title, revision: observation.revision, observedAt: observation.observedAt ?? now(), live: true };
 }
 
 function validateStoredTask(task) {

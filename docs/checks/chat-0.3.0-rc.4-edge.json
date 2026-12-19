@@ -1,0 +1,63 @@
+{
+  "model": "Synthetic local Messages responses",
+  "node": "v24.24.0",
+  "tools": [
+    "studio_task_create",
+    "studio_browser_open",
+    "studio_browser_click",
+    "studio_handoff",
+    "studio_task_get",
+    "studio_browser_observe",
+    "studio_finish"
+  ],
+  "responses": [
+    {
+      "tool": "studio_task_create",
+      "controller": "agent",
+      "epoch": 1
+    },
+    {
+      "tool": "studio_browser_open",
+      "controller": "agent",
+      "epoch": 1
+    },
+    {
+      "tool": "studio_browser_click",
+      "controller": "agent",
+      "epoch": 1
+    },
+    {
+      "tool": "studio_handoff",
+      "controller": "human",
+      "epoch": 2
+    },
+    {
+      "tool": "studio_task_get",
+      "controller": "agent",
+      "epoch": 3
+    },
+    {
+      "tool": "studio_browser_observe",
+      "controller": "agent",
+      "epoch": 3
+    },
+    {
+      "tool": "studio_finish",
+      "controller": "human",
+      "epoch": 4
+    }
+  ],
+  "prompts": 2,
+  "clicks": 1,
+  "pageErrors": 0,
+  "httpErrors": 0,
+  "consoleErrors": 0,
+  "ok": true,
+  "hostVersion": "0.3.0-rc.4",
+  "sha256": "3798b522f095dba7e43d7d06eea4bcf328e5d876e8eeaf3b34a8cce60bcc02e3",
+  "playwright": "1.64.1",
+  "browser": "159.0.4402.72",
+  "reviewed": true,
+  "stoppedWhileHuman": true,
+  "completed": true
+}

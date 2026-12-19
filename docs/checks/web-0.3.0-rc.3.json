@@ -1,0 +1,132 @@
+{
+  "version": "0.3.0-rc.3",
+  "sha256": "3798b522f095dba7e43d7d06eea4bcf328e5d876e8eeaf3b34a8cce60bcc02e3",
+  "node": "v24.24.0",
+  "chrome": "158.0.8127.108",
+  "engine": "Chromium direct via bundled playwright-core",
+  "install": "dsh plugin --profile web add (offline)",
+  "model": "none",
+  "isolated": true,
+  "launch": "Official DSH CLI",
+  "tools": [
+    "studio_tasks",
+    "studio_task_create",
+    "studio_task_get",
+    "studio_browser_open",
+    "studio_browser_observe",
+    "studio_browser_click",
+    "studio_browser_fill",
+    "studio_browser_tab",
+    "studio_browser_move",
+    "studio_browser_see",
+    "studio_browser_point",
+    "studio_handoff",
+    "studio_finish",
+    "studio_evidence_capture",
+    "studio_report",
+    "studio_diagnostics"
+  ],
+  "anonymousStatus": 401,
+  "noSession": "SESSION_NOT_FOUND",
+  "forbidden": "INVALID_ACTION",
+  "keepsDraft": true,
+  "taskToVisibleMs": 1918,
+  "visionDefault": "false",
+  "frame": [
+    1080,
+    720
+  ],
+  "width": [
+    719,
+    719
+  ],
+  "display": {
+    "events": 90,
+    "changes": 90,
+    "distinct": 84,
+    "elapsedMs": 3011
+  },
+  "distinctFps": 27.9,
+  "cancelledToolBlocked": true,
+  "agentCallToImageMs": 163,
+  "agentClickToImageMs": 102,
+  "pointer": true,
+  "panelReadyMs": 97,
+  "staleToolBlocked": true,
+  "modelReadBlocked": "CONTROL_LOST",
+  "manualClickToDomMs": 20,
+  "clickOffsetCssPx": {
+    "x": 1,
+    "y": 2
+  },
+  "chineseToDomMs": 24,
+  "chineseAndKey": true,
+  "tabsAndNavigation": true,
+  "dragDx": 184,
+  "scrollTop": 310,
+  "wheelToDomMs": 49,
+  "zoom": true,
+  "narrow": [
+    480,
+    480
+  ],
+  "returnToImageMs": 139,
+  "takeClickToImageMs": 80,
+  "returnClickToImageMs": 71,
+  "clickToDomMs": 12,
+  "disabledAfterReturn": true,
+  "visionToggle": true,
+  "noImagesOrManualInputSaved": true,
+  "hiddenFrameCalls": 0,
+  "reopened": true,
+  "handoffConcluded": 1,
+  "interceptedPrompts": 1,
+  "forwardedPrompts": 0,
+  "frames": 1,
+  "ok": true,
+  "metrics": {
+    "loads": 1,
+    "externalCalls": 0,
+    "extraTabs": 2,
+    "tabHistory": [
+      "results",
+      "detail"
+    ]
+  },
+  "methods": {
+    "list": 44,
+    "diagnostics": 1,
+    "frame": 334,
+    "releaseView": 10,
+    "takeover": 1,
+    "interact": 6,
+    "controlPage": 4,
+    "resume": 2,
+    "vision": 2,
+    "stop": 1
+  },
+  "events": [
+    "click",
+    "text",
+    "key",
+    "click",
+    "drag",
+    "wheel"
+  ],
+  "modes": [
+    "stream"
+  ],
+  "rejections": [
+    "releaseView=CONTROL_LOST",
+    "releaseView=CONTROL_LOST",
+    "frame=CONTROL_LOST",
+    "releaseView=CONTROL_LOST",
+    "releaseView=CONTROL_LOST",
+    "releaseView=TASK_STOPPED"
+  ],
+  "imageCount": 318,
+  "frameRequests": 334,
+  "pageErrors": [],
+  "httpErrors": [],
+  "consoleErrors": []
+}
